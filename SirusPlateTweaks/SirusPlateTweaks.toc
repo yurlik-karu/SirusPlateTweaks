@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: Sirus Plate Tweaks
+## Notes: Overlay for the built-in nameplates: class names, HP/MP numbers, own HoTs/DoTs, enemy bars with level/elite/threat colours.
+## Version: 1.14.0
+## SavedVariables: SirusPlateTweaksDB
+
+Main.lua
+Options.lua
