@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Sirus Plate Tweaks 1.14.0
+-- Sirus Plate Tweaks 1.15.2
 -- Overlay for the built-in (Dragonflight-style) Sirus nameplates.
 -- NO hooks and NO writes into Blizzard tables (avoids taint / blocked actions):
 -- everything is drawn by our own frames anchored to the Blizzard plates and
@@ -63,7 +63,8 @@ SPT.defaults = {
 	auraPos = "center", -- left | center | right
 	timerMode = "own", -- own | system | off
 	hideBlizzAuras = true,
-	castBars = true, -- own cast line (icon + text) under the plate, for every unit
+	castEnemy = true, -- own cast line (icon + text) under enemy plates
+	castFriendly = true, -- own cast line under friendly plates
 }
 local defaults = SPT.defaults
 
@@ -810,9 +811,9 @@ local function UpdateInstants(st, h, casting)
 	end
 end
 
-local function UpdateCast(st, uf, token, drawBar)
+local function UpdateCast(st, uf, token, drawBar, friendly)
 	local cast = st.cast
-	if not DB.castBars then
+	if not (friendly and DB.castFriendly or (not friendly and DB.castEnemy)) then
 		if st.hidCast then
 			SetBlizzCast(uf, false)
 			st.hidCast = false
@@ -1363,8 +1364,8 @@ local function UpdatePlate(plate, tank, hasTarget)
 		end
 	end
 
-	UpdateCast(st, uf, token, drawBar)
-	BlizzPieces(st, uf, (drawBar or DB.hideBlizzBars) and true or false, drawBar and (DB.showLevel or DB.showMarks) and true or false, DB.indicators)
+	UpdateCast(st, uf, token, drawBar, friendly)
+	BlizzPieces(st, uf, (drawBar or DB.hideBlizzBars) and true or false, (drawBar or DB.hideBlizzBars) and true or false, DB.indicators) -- the stock elite icon hangs on the (hidden) stock bar, so it floats away without it
 	UpdateIndicators(st, uf, token, false, drawBar)
 
 	-- auras
@@ -1397,15 +1398,22 @@ local function HandleCombo()
 end
 
 -- Blizzard re-shows its cast bar on every cast start/fade, so hide it every frame
+-- (the stock name and bar come back for a moment when a plate is selected: that is the "doubled name" flash)
 local function HideBlizzCasts()
-	if not DB.castBars then
-		return
-	end
+	local casts = DB.castEnemy or DB.castFriendly
 	for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
 		local uf = plate.UnitFrame
 		local st = uf and S[uf]
-		if st and st.hidCast then
-			SetBlizzCast(uf, true)
+		if st then
+			if casts and st.hidCast then
+				SetBlizzCast(uf, true)
+			end
+			if st.fnameOn and uf.name and uf.name:GetAlpha() > 0 then
+				uf.name:SetAlpha(0)
+			end
+			if st.hidBar and uf.healthBar and uf.healthBar:GetAlpha() > 0 then
+				uf.healthBar:SetAlpha(0)
+			end
 		end
 	end
 end
@@ -1718,6 +1726,11 @@ driver:SetScript("OnEvent", function(self, event, name)
 		if DB.bars ~= nil then
 			DB.barsEnemy = DB.bars
 			DB.bars = nil
+		end
+		if DB.castBars ~= nil then
+			DB.castEnemy = DB.castBars
+			DB.castFriendly = DB.castBars
+			DB.castBars = nil
 		end
 		SPT.Fill()
 		DB.ver = DB.ver or 0

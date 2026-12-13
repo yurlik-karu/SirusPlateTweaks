@@ -447,9 +447,10 @@ local function Build()
 	AddCheck(p, "showMarks", "Метки элиты / редких", 0, -72)
 	AddCheck(p, "combatColors", "Цвета боя (угроза)", 0, -96)
 	AddCheck(p, "hideCombo", "Скрыть комбо-поинты", 215, 0)
-	AddCheck(p, "castBars", "Строка каста (у всех)", 215, -24)
-	AddCheck(p, "indicators", "Метки рейда и лидер", 215, -48)
-	AddCheck(p, "instants", "Иконки мгновенных кастов", 215, -72)
+	AddCheck(p, "castEnemy", "Строка каста у врагов", 215, -24)
+	AddCheck(p, "castFriendly", "Строка каста у союзников", 215, -48)
+	AddCheck(p, "indicators", "Метки рейда и лидер", 215, -72)
+	AddCheck(p, "instants", "Иконки мгновенных кастов", 215, -96)
 	AddDropdown(p, "role", "Роль (цвета угрозы)", {
 		{"auto", "Авто (по стойке/форме)"}, {"dps", "Урон (оранжевый = агро на мне)"}, {"tank", "Танк (зелёный = держу агро)"},
 	}, 0, -134, 220)
